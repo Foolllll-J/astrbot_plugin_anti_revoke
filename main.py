@@ -954,6 +954,9 @@ class AntiRevoke(Star):
     @filter.event_message_type(filter.EventMessageType.ALL, priority=20)
     async def handle_message_cache(self, event: AstrMessageEvent):
         """处理消息缓存，后台执行缓存任务"""
+        # 跳过 cron/active_agent 等非普通消息事件（如 AgentWakeupEvent，无 bot 属性）
+        if getattr(event, "event_kind", "message") != "message":
+            return None
         group_id = str(event.get_group_id())
         message_id = str(event.message_obj.message_id)
         sender_id = str(event.get_sender_id())
@@ -1769,6 +1772,9 @@ class AntiRevoke(Star):
     @filter.event_message_type(filter.EventMessageType.ALL, priority=10)
     async def handle_recall_event(self, event: AstrMessageEvent):
         """处理群聊撤回事件"""
+        # 跳过 cron/active_agent 等非普通消息事件（如 AgentWakeupEvent，无 bot 属性）
+        if getattr(event, "event_kind", "message") != "message":
+            return None
         raw_message = event.message_obj.raw_message
         post_type = get_value(raw_message, "post_type")
         if (
